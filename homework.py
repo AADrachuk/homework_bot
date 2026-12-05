@@ -172,7 +172,7 @@ def parse_status(homework):
 
 def main():
     """Основная логика работы бота."""
-    LAST_ERROR_MESSAGE = ''
+    last_error_message = ''
 
     check_tokens()
 
@@ -201,14 +201,14 @@ def main():
 
             if all_sent:
                 timestamp = response.get('current_date', timestamp)
-                LAST_ERROR_MESSAGE = ''
+                last_error_message = ''
 
         except Exception as error:
             # логируем сбой
             message = f'Сбой в работе программы: {error}'
-            if message != LAST_ERROR_MESSAGE:
+            if message != last_error_message:
                 send_message(bot, message)
-                LAST_ERROR_MESSAGE = message
+                last_error_message = message
             else:
                 logger.info('Пвторное уведомление не отправляется')
             logger.error(message, exc_info=True)

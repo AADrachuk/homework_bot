@@ -7,9 +7,9 @@ import time
 from logging.handlers import RotatingFileHandler
 
 # Сторонние, устанавливаемые
-from dotenv import load_dotenv  # type: ignore
 import requests  # type: ignore
 import telebot
+from dotenv import load_dotenv  # type: ignore
 
 # Импорты проекта
 from exceptions import MissingTokensError, ApiAnswerError
@@ -31,8 +31,6 @@ HOMEWORK_VERDICTS = {
     'reviewing': 'Работа взята на проверку ревьюером.',
     'rejected': 'Работа проверена: у ревьюера есть замечания.'
 }
-
-LAST_ERROR_MESSAGE = ''
 
 # указываем настройки логгера для текущего файла
 logger = logging.getLogger(__name__)
@@ -89,7 +87,8 @@ def send_message(bot, message):
         bot.send_message(TELEGRAM_CHAT_ID, message)
         logger.debug('Сообщение отправлено: %s', message)
         return True
-    except Exception as error:
+    except (telebot.apihelper.ApiException,
+            requests.RequestException) as error:
         logger.exception('Ошибка при отправке сообщения: %s', error)
         return False
 
@@ -173,7 +172,7 @@ def parse_status(homework):
 
 def main():
     """Основная логика работы бота."""
-    global LAST_ERROR_MESSAGE
+    LAST_ERROR_MESSAGE = ''
 
     check_tokens()
 
